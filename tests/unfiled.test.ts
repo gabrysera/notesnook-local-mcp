@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { openCore } from '../src/core.js';
+import { Bridge } from '../src/bridge.js';
+
+test('unfiled access is opt-in, reversible and cannot expose unauthorized notebooks', async () => {
+  const core = await openCore('isolated unfiled test passphrase', await mkdtemp(path.join(tmpdir(), 'nn-unfiled-')));
+  const bridge = new Bridge(core, true), db = core.db;
+  try {
+    const allowed = await db.notebooks.add({ title: 'Allowed' });
+    const denied = await db.notebooks.add({ title: 'Denied' });
+    const configure = (notebookIds: string[], allowUnfiled = false) => core.storage.write('bridge-config', { notebookIds, allowUnfiled, testOnly: true, loginSyncPassedAt: Date.now() });
+    const note = await db.notes.add({ title: 'Unfiled', content: { type: 'tiptap', data: '<p>isolated content</p>' } });
+    const secret = await db.notes.add({ title: 'Not unfiled' });
+    await db.notes.addToNotebook(denied, secret);
+    const local = await db.notes.add({ title: 'Local unfiled', localOnly: true });
+    const trash = await db.notes.add({ title: 'Deleted unfiled' });
+    await db.notes.collection.update([trash], { deleted: true });
+    await configure([allowed]);
+    await assert.rejects(bridge.read(note));
+    assert.deepEqual(await bridge.search(), []);
+    const inBook = await db.notes.add({ title: 'In allowed notebook' });
+    await db.notes.addToNotebook(allowed, inBook);
+    await assert.rejects(bridge.preview([{ id: inBook, notebookIds: [] }]));
+    await configure([allowed], true);
+    assert.equal((await bridge.notebooks()).find(b => b.unfiled)?.id, null);
+    assert.deepEqual(new Set((await bridge.search()).map(n => n.id)), new Set([note, inBook]));
+    await assert.rejects(bridge.read(secret));
+    await assert.rejects(bridge.read(local));
+    await assert.rejects(bridge.read(trash));
+    const original = await bridge.read(note);
+    const move = await bridge.preview([{ id: note, notebookIds: [allowed] }]);
+    assert.equal((await bridge.apply(move.planId, true)).results[0].status, 'saved-locally');
+    assert.deepEqual((await bridge.read(note)).books.map((b: any) => b.id), [allowed]);
+    const undo = await bridge.recoveryPreview(move.planId);
+    assert.deepEqual(undo.changes[0].after.notebookIds, []);
+    assert.equal((await bridge.apply(undo.planId, true)).results[0].status, 'saved-locally');
+    assert.deepEqual((await bridge.read(note)).books, []);
+    assert.equal((await bridge.read(note)).content.data, original.content.data);
+    await db.notes.archive(true, note);
+    assert.ok((await bridge.search()).some(n => n.id === note && n.archived));
+    await configure([], true);
+    assert.deepEqual((await bridge.search()).map(n => n.id), [note]);
+    await assert.rejects(bridge.read(inBook));
+    await configure([allowed], true);
+    const remove = await bridge.preview([{ id: inBook, notebookIds: [] }]);
+    await configure([allowed]);
+    assert.equal((await bridge.apply(remove.planId, true)).results[0].status, 'skipped-unavailable');
+    assert.deepEqual((await bridge.read(inBook)).books.map((b: any) => b.id), [allowed]);
+    await assert.rejects(bridge.read(note));
+    await configure([]);
+    await assert.rejects(bridge.config());
+  } finally { await core.close(); }
+});

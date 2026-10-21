@@ -1,0 +1,100 @@
+[
+  {
+    "name": "boolbase",
+    "version": "1.0.0",
+    "repository": "https://github.com/fb55/boolbase",
+    "revisionMeaning": "Current upstream license reference; npm 1.0.0 has no gitHead, not asserted as matching source.",
+    "revision": "54811f01c797a6bb1c263183ae90b7dd627e0638",
+    "sourceArchive": "boolbase-upstream-license-reference-54811f01c797.tar.gz",
+    "sourceSha256": "669a7bbda82ba1dbe3896efc2bc0e2586e57fd8c8bd4a168343f4e60669dde86",
+    "sourceURL": "https://codeload.github.com/fb55/boolbase/tar.gz/54811f01c797a6bb1c263183ae90b7dd627e0638",
+    "licenseFiles": [
+      "boolbase-LICENSE"
+    ]
+  },
+  {
+    "name": "fuzzyjs",
+    "version": "5.0.1",
+    "repository": "https://github.com/gjuchault/fuzzyjs",
+    "revision": "2cab10482e8158f433d51f10501ce5c61ed0784e",
+    "sourceArchive": "fuzzyjs-source-5.0.1.tar.gz",
+    "sourceSha256": "ef73d37c2b31252cc1ace25b4b8478c0e9f0fe99589b7ebac8686a616fd66d1d",
+    "sourceURL": "https://codeload.github.com/gjuchault/fuzzyjs/tar.gz/2cab10482e8158f433d51f10501ce5c61ed0784e",
+    "licenseFiles": [
+      "fuzzyjs-README-license.txt"
+    ]
+  },
+  {
+    "name": "tr46",
+    "version": "0.0.3",
+    "repository": "https://github.com/Sebmaster/tr46.js",
+    "revision": "a8009f9ce80ff5dbe71dd71e203afe4e4c878d28",
+    "sourceArchive": "tr46-source-0.0.3.tar.gz",
+    "sourceSha256": "a8b64c5ed56450b6a6d3e0032112e7c79205feb34cc3696ed9502005750e76a7",
+    "sourceURL": "https://codeload.github.com/Sebmaster/tr46.js/tar.gz/a8009f9ce80ff5dbe71dd71e203afe4e4c878d28",
+    "licenseFiles": [
+      "tr46-LICENSE.md"
+    ],
+    "licenseTextSource": "https://api.github.com/repos/jsdom/tr46/git/blobs/62c0de28a830d3ae3a006c9e1e7df19067e409a7",
+    "licenseTextMeaning": "Supplemental text from the successor upstream project. Pinned 0.0.3 declares MIT but contains no standalone license text."
+  },
+  {
+    "name": "railroad-diagrams",
+    "version": "1.0.0",
+    "repository": "https://github.com/tabatkins/railroad-diagrams",
+    "revision": "c20d5f11a1350e0b0e5818937e5b1c419adc8d94",
+    "sourceArchive": "railroad-diagrams-source-1.0.0.tar.gz",
+    "sourceSha256": "796f2fd44be82021eeaddc7e6f1dc6d08d7225f0a0decd1c6d7f3319fc3b1d38",
+    "sourceURL": "https://codeload.github.com/tabatkins/railroad-diagrams/tar.gz/c20d5f11a1350e0b0e5818937e5b1c419adc8d94",
+    "licenseFiles": [
+      "railroad-diagrams-README-license.txt"
+    ]
+  },
+  {
+    "name": "@microsoft/signalr",
+    "version": "8.0.7",
+    "repository": "https://github.com/dotnet/aspnetcore",
+    "revision": "2f1db20456007c9515068a35a65afdf99af70bc6",
+    "licenseFiles": [
+      "microsoft-signalr-LICENSE.txt"
+    ],
+    "licenseSource": "https://raw.githubusercontent.com/dotnet/aspnetcore/2f1db20456007c9515068a35a65afdf99af70bc6/LICENSE.txt"
+  },
+  {
+    "name": "sqlite-regex",
+    "version": "0.2.4-alpha.1",
+    "repository": "https://github.com/asg017/sqlite-regex",
+    "revision": "5fe28e3c7a978c621082cfef0ae6dea9a71167ee",
+    "sourceArchive": "sqlite-regex-source-0.2.4-alpha.1.tar.gz",
+    "sourceSha256": "516aac41f7829551d0678559c97c8013f483aaa36a3d976f6854c2807c82d25a",
+    "sourceURL": "https://codeload.github.com/asg017/sqlite-regex/tar.gz/5fe28e3c7a978c621082cfef0ae6dea9a71167ee",
+    "licenseFiles": [
+      "sqlite-regex-LICENSE-APACHE",
+      "sqlite-regex-LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "sqlite-better-trigram",
+    "version": "0.0.3",
+    "repository": "https://github.com/streetwriters/sqlite-better-trigram",
+    "revision": "e7f1030bdd46bb4899105e648b2cf6884d865295",
+    "sourceArchive": "sqlite-better-trigram-source-0.0.3.tar.gz",
+    "sourceSha256": "2359ef1246bbfb6322501d162a909551437c111d159ab40f4ef73f738f2b5b4a",
+    "sourceURL": "https://codeload.github.com/streetwriters/sqlite-better-trigram/tar.gz/e7f1030bdd46bb4899105e648b2cf6884d865295",
+    "licenseFiles": [
+      "sqlite-better-trigram-README-license.txt"
+    ]
+  },
+  {
+    "name": "sqlite3-fts5-html",
+    "version": "0.0.4",
+    "repository": "https://github.com/streetwriters/sqlite3-fts5-html",
+    "revision": "e70133583ce20b43971ac000f06a8e4e39e33d4f",
+    "sourceArchive": "sqlite3-fts5-html-source-0.0.4.tar.gz",
+    "sourceSha256": "d07d60d651fedf0bfb17b26d03552d986b9ad7b529429603caaa388d3c0356e1",
+    "sourceURL": "https://codeload.github.com/streetwriters/sqlite3-fts5-html/tar.gz/e70133583ce20b43971ac000f06a8e4e39e33d4f",
+    "licenseFiles": [
+      "sqlite3-fts5-html-README-license.txt"
+    ]
+  }
+]

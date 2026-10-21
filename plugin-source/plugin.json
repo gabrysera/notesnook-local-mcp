@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "notesnook-desktop-local",
+  "version": "0.1.46",
+  "description": "Organize locally authorized Notesnook notes through desktop stdio MCP.",
+  "author": {
+    "name": "shenzhui007"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Notesnook Local MCP Bridge",
+        "shortDescription": "Work with authorized notes",
+        "longDescription": "Experimental Linux x64 plugin over local stdio. Configure your account and access scope locally. Authorized note content is shared with the AI service you use.",
+        "developerName": "shenzhui007",
+        "category": "Productivity",
+        "defaultPrompt": "Preview an organization plan for this test notebook without applying changes."
+      }
+    }
+  }
+}

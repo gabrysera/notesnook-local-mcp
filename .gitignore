@@ -1,0 +1,51 @@
+# Downloaded dependencies and generated plugin/runtime packages.
+node_modules/
+/tooling/
+/vendor/
+/desktop-marketplace/
+/artifacts/
+/archive/
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+
+# Account profiles, local connection state, personal note work and host settings.
+/.local/
+/note-work/
+/.agents/
+/.codex/
+/.aws/
+/plugin-source/mcp.json
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.enc
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Existing reports/screenshots and retired jobs may contain personal note data.
+# Keep the local originals; review individual files before explicitly including.
+/reports/
+/docs/history/
+/docs/legacy/
+
+# Interpreter caches, diagnostic output and editor temporary files.
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+*.tmp-*
+*~
+.DS_Store
+
+# Public candidate working files and audit outputs.
+/publication-local/

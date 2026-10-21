@@ -1,0 +1,23 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { randomBytes } from 'node:crypto';
+import { Storage } from '../src/core.js';
+const require = createRequire(new URL('../vendor/notesnook/packages/core/package.json', import.meta.url));
+test('actual login crypto path loads native sodium, matches browser hash, and roundtrips encryption', async () => {
+  const storage = new Storage('/tmp/unused-crypto-test', randomBytes(32));
+  const password = 'isolated dummy password 2026';
+  const email = 'dummy@example.invalid';
+  const hash = await storage.hash(password, email);
+  assert.equal(hash.length, 43);
+  const { Sodium } = require('../sodium/dist/browser.js');
+  const browser = new Sodium();
+  await browser.initialize();
+  const salt = browser.crypto_generichash(browser.crypto_pwhash_SALTBYTES, `oVzKtazBo7d8sb7TBvY9jw${email}`);
+  assert.equal(hash, browser.crypto_pwhash(32, password, salt, 3, 64 * 1024 * 1024, browser.crypto_pwhash_ALG_ARGON2ID13, 'base64'));
+  const key = await storage.generateCryptoKey(password);
+  const cipher = await storage.encrypt(key, 'isolated plaintext');
+  assert.equal(await storage.decrypt(key, cipher), 'isolated plaintext');
+  const batch = await storage.encryptMulti(key, ['one', 'two']);
+  assert.deepEqual(await storage.decryptMulti(key, batch), ['one', 'two']);
+});

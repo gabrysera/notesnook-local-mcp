@@ -5,7 +5,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { randomBytes,randomUUID,scryptSync } from 'node:crypto';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath,pathToFileURL } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { openCore,Storage } from '../src/core.js';
@@ -43,7 +43,11 @@ test('stdio discovers nineteen tools without HTTP or terminal prompts and refuse
 test('stdio real system keyring + official core isolated read, write, recovery and clean shutdown', { skip: process.env.NOTESNOOK_TEST_SYSTEM_KEYRING !== '1' }, async () => {
   const dir = await mkdtemp(path.join(tmpdir(), 'nn-stdio-live-keyring-'));
   const secret = randomBytes(32).toString('base64url');
-  const core = await openCore(secret, dir);
+  // Build the synthetic baseline with the oldest core, then migrate forward.
+  // Never reopen a newly migrated profile with the previous program version.
+  const previous=process.env.NOTESNOOK_TEST_PREVIOUS_PACKAGE;
+  const baselineOpen=previous?(await import(pathToFileURL(path.join(previous,'runtime/src/core.ts')).href)).openCore:openCore;
+  const core = await baselineOpen(secret, dir);
   let id: string, book: string;
   try {
     book = await core.db.notebooks.add({ title: 'Isolated desktop scope' });
@@ -52,7 +56,7 @@ test('stdio real system keyring + official core isolated read, write, recovery a
     await core.storage.write('bridge-config', { testOnly: true, notebookIds: [book], loginSyncPassedAt: Date.now() });
   } finally { await core.close(); }
   await rememberProfile(dir, secret);
-  const connections = [undefined, ...(process.env.NOTESNOOK_TEST_PREVIOUS_PACKAGE ? [process.env.NOTESNOOK_TEST_PREVIOUS_PACKAGE] : []), ...(process.env.NOTESNOOK_TEST_DESKTOP_PACKAGE ? [process.env.NOTESNOOK_TEST_DESKTOP_PACKAGE] : [])];
+  const connections = [...(previous ? [previous] : []),undefined, ...(process.env.NOTESNOOK_TEST_DESKTOP_PACKAGE ? [process.env.NOTESNOOK_TEST_DESKTOP_PACKAGE] : [])];
   try {
     for (const originalBundle of connections) {
       const legacyId=randomUUID(),legacyKey='plan:'+legacyId,localKey=scryptSync(secret,await readFile(path.join(dir,'salt')),32),legacyStorage=new Storage(dir,localKey);await legacyStorage.load();legacyStorage.values[legacyKey]={id:legacyId,status:'preview',createdAt:Date.now()-10*86400000,items:[]};await legacyStorage.save();localKey.fill(0);

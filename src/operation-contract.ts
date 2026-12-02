@@ -9,7 +9,7 @@ export const operationPlanSchema=z.discriminatedUnion('operationKind',[
  z.looseObject({...common,operationKind:z.literal('create-plan'),noteId:z.string(),body:z.string(),input:z.looseObject({title:z.string(),notebookIds:z.array(z.string())}),scopeHash:z.string()}),
  z.looseObject({...common,operationKind:z.literal('create-undo'),noteId:z.string(),fingerprint:z.string()}),
  z.looseObject({...common,operationKind:z.literal('notebook-plan'),beforeRevision:z.string(),items:z.array(z.looseObject({change:z.looseObject({action:z.string()})}))}),
- z.looseObject({...common,operationKind:z.literal('notebook-trash'),action:z.enum(['trash','restore']),ids:z.array(z.string()),books:z.array(z.looseObject({})),beforeRevision:z.string()}),
+ z.looseObject({...common,operationKind:z.literal('notebook-trash'),revisionVersion:z.union([z.literal(1),z.literal(2)]).optional(),action:z.enum(['trash','restore']),ids:z.array(z.string()),books:z.array(z.looseObject({})),beforeRevision:z.string()}),
  z.looseObject({...common,operationKind:z.literal('storage-cleanup'),cutoff:z.number(),candidates:z.array(z.looseObject({}))})
 ]);
 export type OperationPlan=z.infer<typeof operationPlanSchema>;

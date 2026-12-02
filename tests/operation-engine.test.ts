@@ -39,7 +39,7 @@ test('per-note failure rolls back title and tag changes and still permits other 
  const core=await openCore('isolated batch rollback passphrase',await mkdtemp(path.join(tmpdir(),'nn-batch-'))),b=new Bridge(core,true),db=core.db;
  try{
   const book=await db.notebooks.add({title:'A'}),one=await db.notes.add({title:'One'}),two=await db.notes.add({title:'Two'});await db.notes.addToNotebook(book,one,two);await core.storage.write('bridge-config',{testOnly:true,notebookIds:[book],loginSyncPassedAt:Date.now()});
-  const p=await b.preview([{id:one,title:'Changed',tags:['Injected']},{id:two,title:'Success'}]);const add=db.tags.add.bind(db.tags);db.tags.add=async()=>{throw new Error('Injected tag failure');};
+  const p=await b.preview([{id:one,title:'Changed',tags:['Injected']},{id:two,title:'Success'}]);const add=db.tags.add;db.tags.add=async()=>{throw new Error('Injected tag failure');};
   const r=await b.apply(p.planId,true);db.tags.add=add;assert.equal(r.results[0].status,'rolled-back');assert.equal(r.results[0].fingerprint,undefined);assert.equal(r.results[1].status,'saved-locally');assert.equal(r.results[1].fingerprint,(await b.read(two)).fingerprint);assert.equal(r.results[1].fingerprintScope,'local-commit');assert.equal((await db.notes.note(one)).title,'One');assert.equal((await db.notes.note(two)).title,'Success');
   const undo=await b.recoveryPreview(p.planId);assert.equal(undo.changes.length,1);const restored=await b.apply(undo.planId,true);assert.equal(restored.results[0].status,'saved-locally');assert.equal(restored.results[0].fingerprint,(await b.read(two)).fingerprint);assert.notEqual(restored.results[0].fingerprint,r.results[1].fingerprint);assert.equal((await db.notes.note(two)).title,'Two');
  }finally{await core.close();}

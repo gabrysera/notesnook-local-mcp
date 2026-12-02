@@ -2,7 +2,7 @@ import {acquireProfileLock} from './profile-lock.js';
 import {OperationStore,isOperationKey} from './operation-store.js';
 import {EditorError} from './editor-error.js';
 import {atStage} from './diagnostics.js';
-import {coreAtomic} from './core-atomic.js';
+import {coreTransactionContext} from './core-atomic.js';
 import {imageStorage} from './image-storage.js';
 // GPL-3.0-or-later. Crypto calls follow the pinned official IStorage adapter.
 import {createOfficialDatabase,NNCrypto,SqliteDialect,SQLite,DOMParser,WebSocket,initLocaleSync,EventSourcePolyfill,loadSqliteExtensions,getId} from './official-core.js';
@@ -126,13 +126,13 @@ export async function openCore(passphrase: string, dir = DATA):Promise<CoreSessi
       return new SqliteDialect({ database: handle });
     } }
   });
-  const atomic=coreAtomic(db);let records:OperationStore;
-  try { await db.init();records=new OperationStore(db,atomic);await atStage('OPEN_OPERATION_STORE',()=>records.ready());await atStage('MIGRATE_OPERATION_RECORDS',()=>records.migrate(storage));storage.records=records; } catch (e) {
+  const context=coreTransactionContext(db),atomic=context.atomic;let records:OperationStore;
+  try { await db.init();records=new OperationStore(context.db,atomic);await atStage('OPEN_OPERATION_STORE',()=>records.ready());await atStage('MIGRATE_OPERATION_RECORDS',()=>records.migrate(storage));storage.records=records; } catch (e) {
     for (const handle of handles) if (handle.open) handle.close();
     key.fill(0);await profileLock.release(); throw e;
   }
   let closed=false,closeTask:Promise<void>|undefined;
-  return { db, storage, dir, atomic, records, newNotebookId: () => getId(), close() {
+  return { db:context.db, storage, dir, atomic, records, newNotebookId: () => getId(), close() {
     if(closeTask)return closeTask;
     const task=(async()=>{
     await fs.clearFileStorage();

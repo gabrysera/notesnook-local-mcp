@@ -2,6 +2,7 @@
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import path from 'node:path';
+import {readFile} from 'node:fs/promises';
 
 export async function probeInstalledRuntime(packageRoot,transport,{env=process.env,timeoutMs=60000}={}){
  let client;
@@ -24,8 +25,11 @@ export async function probeInstalledRuntime(packageRoot,transport,{env=process.e
   let status;
   try{status=JSON.parse(response.content.find(c=>c.type==='text').text);}catch{throw Error('INSTALL_RUNTIME_STATUS_INVALID');}
   if(typeof status.pluginVersion!=='string'||typeof status.buildIdentity?.buildId!=='string'||typeof status.buildIdentity?.sourceDigest!=='string'||status.runtimeMode!=='persistent-snapshot'||status.accountSession!=='not-checked'||status.sync!=='not-run'||status.toolCount!==names.length)throw Error('INSTALL_RUNTIME_STATUS_INVALID');
+  let expectedCore;
+  try{expectedCore=JSON.parse(await readFile(path.join(packageRoot,'BUILD.json'),'utf8')).officialCore;}catch(e){if(e.code!=='ENOENT')throw Error('INSTALL_RUNTIME_STATUS_INVALID');}
+  if(expectedCore&&['version','commit','tag','algorithm','artifactDigest'].some(key=>typeof expectedCore[key]!=='string'||status.officialCore?.[key]!==expectedCore[key]))throw Error('INSTALL_RUNTIME_STATUS_INVALID');
   // Return a fixed projection, never the raw response or account metadata.
-  return {pluginVersion:status.pluginVersion,buildId:status.buildIdentity.buildId,sourceDigest:status.buildIdentity.sourceDigest,toolCount:names.length,runtimeMode:status.runtimeMode,accountSession:status.accountSession,sync:status.sync};
+  return {pluginVersion:status.pluginVersion,buildId:status.buildIdentity.buildId,sourceDigest:status.buildIdentity.sourceDigest,toolCount:names.length,runtimeMode:status.runtimeMode,accountSession:status.accountSession,sync:status.sync,...(expectedCore?{officialCore:expectedCore}:{})};
  }catch(e){
   throw Error(/^INSTALL_RUNTIME_(TOOLS_MISMATCH|STATUS_INVALID)$/.test(e?.message)?e.message:'INSTALL_RUNTIME_START_FAILED');
  }finally{if(client)await client.close().catch(()=>{});}

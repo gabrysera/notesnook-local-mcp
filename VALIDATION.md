@@ -1,12 +1,17 @@
-# Candidate validation — 2026-10-21
+# Release validation — 2026-12-02
 
-Candidate version: 0.1.46. Exact source, package and build identity are in SOURCE_RELEASE.json. Prepared for public experimental testing.
+Version: 0.1.47, experimental prerelease. Exact identity is recorded in SOURCE_RELEASE.json.
 
-- The release gate passed type checks, JavaScript/Python syntax checks and the TypeScript regression suite: source mode 331 passed, 6 conditional skips; package mode 334 passed, 3 conditional skips. No test failed.
-- A regression verifies that packages built from group-writable checkout files survive ordinary GNU tar extraction under umask 022 while retaining the full package integrity digest. Changed permissions are still rejected.
-- The exported binary archive is extracted and verified by the exporter. The actual final archive also passed 58/58 isolated installation, reinstallation, diagnostics and real Codex new-connection checks with 19 tools, using a temporary host configuration and an unopened account profile. These checks did not log in, access the keyring or synchronize notes.
-- The English setup was visually checked at desktop and 390-pixel narrow viewports with synthetic notebook data. There was no horizontal overflow or clipped action text. Empty selection, status refresh preserving the draft, empty search and the unsaved-close warning were checked. Screenshots show synthetic data, not real account verification.
-- Pattern-based disclosure checks cover selected source files and the bundled runtime. Local profiles, credentials, previous Git history, private service deployment and personal note materials are excluded. Third-party example/parser-marker matches are reviewed separately; this is not a security audit.
-- The dependency inventory records 278 runtime components, declared licenses and source provenance. Supplemental notices are provided for upstream packages that omit license text. The official Node source checksum was checked against its distribution checksum list; no signature verification is claimed.
+## This English release
 
-Not verified here: a fresh dependency download/build from a new machine, real account first login/MFA, real online sync reliability, arbitrary real-client rendering, cross-machine key migration, every Linux distribution or host version. No independent legal or security audit was performed. Existing private installations were not activated or upgraded by this preparation.
+- Regression suites, type-check suites, installation/new-connection acceptance and real-account/online-sync tests were **not rerun**, at the maintainer's request. No pass counts from another build are claimed for this English artifact.
+- Preparation includes the production build, exact pinned-core digest check, package/source identity generation, full delivery checksum verification and archive extraction/integrity inspection. These establish artifact identity, not functional correctness.
+- Public files are selected from the previous English public repository. Only the sync/core compatibility changes and related regression sources are merged. Personal profiles, credentials, private tunnel deployment/configuration, local reports, prior private Git history and personal note materials are excluded.
+- The English interface and existing 19-tool contract are retained. Regression sources are included for users who choose to run them. Normal `npm run release` continues to run its standard test gates; this maintainer-prepared artifact uses a build-only publication process.
+- The source and binary release include pinned upstream source, the sodium patch, dependency inventories, notices and source provenance. Pattern scanning and inventory inspection are not an independent legal or security audit.
+
+## Earlier evidence and limits
+
+The underlying sync/transaction changes had prior isolated verification in the private implementation. That evidence does not validate this separately merged English build, live Notesnook account sync, client rendering or key migration. The 0.1.46 release has its own historical validation record at its Git tag.
+
+Not verified for 0.1.47: fresh-machine dependency preparation, first login/MFA, real cloud synchronization and retransmission of earlier failed uploads, arbitrary client rendering, profile migration/rollback acceptance, cross-machine key migration, or all host/OS versions. Linux x64 remains the only targeted binary platform. No independent security audit has been performed.

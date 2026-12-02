@@ -1,10 +1,16 @@
 {
-  "version": "0.1.46",
+  "version": "0.1.47",
   "algorithm": "sha256",
-  "sourceDigest": "fce46921faec44a5dda26bea83090b9387d4b8e97e7e747991df37b304244ed8",
-  "sourceFiles": 184,
+  "sourceDigest": "2159bf84109efaffc1def09bd84eaf6d31a3306b63b657b7a056a3a2f5b5d23c",
+  "sourceFiles": 189,
   "state": "verified",
-  "packageDigest": "87ba6b435c516392d89f78c651d6496006dada91c2655e2e2d8746dcdce48716",
-  "buildId": "0.1.46-fce46921faec44a5",
-  "package": "plugins/notesnook-desktop-local"
+  "validationScope": "artifact-integrity-only",
+  "regressionTests": "not-run-at-maintainer-request",
+  "installationTests": "not-run",
+  "liveAccountTests": "not-run",
+  "package": "plugins/notesnook-desktop-local",
+  "packageDigest": "cf9f278daed5b565afbcd6e952e0bd7964581983f80ef8aceff044a92ed1383d",
+  "buildId": "0.1.47-2159bf84109efaff",
+  "createdAt": "2026-12-02T05:10:38.237Z",
+  "publication": "public-prerelease"
 }

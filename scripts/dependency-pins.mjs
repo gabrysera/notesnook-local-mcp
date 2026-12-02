@@ -1,8 +1,9 @@
+import {officialCorePin} from '../src/official-core-identity.mjs';
 // Development preparation only; runtime packages keep their own BUILD identity.
 export const dependencyPins=Object.freeze({
- node:'22.20.0',coreVersion:'8.1.3',
+ node:'22.20.0',coreVersion:officialCorePin.version,
  officialRepository:'https://github.com/streetwriters/notesnook.git',
- officialCommit:'623ceb4b23e23db44bd1e8ab16fbe4a46f1ccfa7',
+ officialCommit:officialCorePin.commit,
  patch:'patches/notesnook-sodium-cjs-interop.patch',
  patchSha256:'15b96242754ded595eb23f78f7fba2603b2ab3d80a061fa2e5fc6acd275bfe40',
  patchedFile:'packages/sodium/src/node.ts',

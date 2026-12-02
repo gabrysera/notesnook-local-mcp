@@ -1,3 +1,4 @@
+import {officialCorePin} from './official-core-identity.mjs';
 import {toolCatalog} from './tool-catalog.mjs';
 import {access,readFile} from 'node:fs/promises';
 import path from 'node:path';
@@ -39,5 +40,5 @@ export async function connectionStatus(includeRuntimeInventory=false){
   if(includeRuntimeInventory){const runningId=path.basename(path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'));runtimeStorage.inventory=await inventoryRuntimes(root,{runningId});}
  }catch{runtimeStorage={state:'unavailable',code:'RUNTIME_INVENTORY_UNAVAILABLE',automaticCleanup:false};}
  let buildIdentity:unknown=null;try{const build=JSON.parse(await readFile(new URL('../../BUILD.json',import.meta.url),'utf8'));buildIdentity={sourceDigest:build.sourceDigest??null,buildId:build.buildId??null};}catch{}
- return {buildIdentity,runtimeStorage,pluginVersion:version,toolCount:toolCatalog.length,runtimeMode:mode,sourcePackageAvailable:sourceAvailable,latestStartedVersion:latest||null,updateDetected:!sourceAvailable||!!(latest&&latest!==version),localProfileExists:profileExists,accountSession:'not-checked',scope:'not-checked',sync:'not-run',message:!sourceAvailable?'The original install cache was replaced. This persistent connection can continue using its snapshot; refresh host tools to use new features.':profileExists?'Local profile exists. This status check does not unlock the keyring or verify the account session.':'Run local setup to initialize this computer.'};
+ return {buildIdentity,officialCore:officialCorePin,runtimeStorage,pluginVersion:version,toolCount:toolCatalog.length,runtimeMode:mode,sourcePackageAvailable:sourceAvailable,latestStartedVersion:latest||null,updateDetected:!sourceAvailable||!!(latest&&latest!==version),localProfileExists:profileExists,accountSession:'not-checked',scope:'not-checked',sync:'not-run',message:!sourceAvailable?'The original install cache was replaced. This persistent connection can continue using its snapshot; refresh host tools to use new features.':profileExists?'Local profile exists. This status check does not unlock the keyring or verify the account session.':'Run local setup to initialize this computer.'};
 }

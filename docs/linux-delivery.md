@@ -20,7 +20,7 @@ sh ./install.sh --install
 sh ./install.sh --verify
 ```
 
-Check performs preflight without registering a source or installing. Install registers a local plugin source and checks installed contents; it does not log in. Verify starts a new connection and requests only tool discovery and notes_status. Check `runtimeVerified: true`, version 0.1.46, the expected build ID, and 19 tools. None of these checks proves account access or online synchronization.
+Check performs preflight without registering a source or installing. Install registers a local plugin source and checks installed contents; it does not log in. Verify starts a new connection and requests only tool discovery and notes_status. Check `runtimeVerified: true`, version 0.1.47, the expected build ID, and 19 tools. None of these checks proves account access or online synchronization.
 
 If the same marketplace name already points elsewhere, INSTALL_MARKETPLACE_CONFLICT preserves it. Use the original source's upgrade workflow; do not delete existing sources, caches, profiles or locks to force this package in. Do not move or delete the registered directory after installation.
 
@@ -43,3 +43,7 @@ sh ./plugins/notesnook-desktop-local/diagnose.sh --json > ../diagnostics.json
 Reports are local; nothing is uploaded automatically. Failure exit status may be 1 while a useful JSON report is still produced. `--json` and `--report` are mutually exclusive. Inspect reports before sharing. Keep report output outside the immutable delivery directory.
 
 See the source release for backup, recovery, development and limitations documentation.
+
+## 0.1.47 validation and migration notice
+
+This English prerelease was built without rerunning regression, installation or live-account tests. Artifact integrity checks do not prove sync reliability. Existing profiles require a pre-upgrade backup: the newer core includes database migrations, and program rollback does not undo them. See the source release [upgrade notes](https://github.com/shenzhui007/notesnook-local-mcp/blob/v0.1.47/docs/upgrade-0.1.47.md) and [validation record](https://github.com/shenzhui007/notesnook-local-mcp/blob/v0.1.47/VALIDATION.md).

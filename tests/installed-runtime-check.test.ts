@@ -48,6 +48,12 @@ test('real stdio acceptance calls only tool discovery and notes_status and proje
  assert.deepEqual(calls,['tools/list',{name:'notes_status',arguments:{}}]);
 });
 
+test('new builds require the running core identity to match the verified package, even with the same version',async t=>{
+ const f=await fixture(t);
+ await writeFile(path.join(f.base,'BUILD.json'),JSON.stringify({officialCore:{version:'8.1.3',commit:'a'.repeat(40),tag:'v3.4.14',algorithm:'core-cjs-sha256-v1',artifactDigest:'b'.repeat(64)}}));
+ await assert.rejects(probeInstalledRuntime(f.base,f.transport('ok')),/INSTALL_RUNTIME_STATUS_INVALID/);
+});
+
 for(const mode of ['tools','paged','malformed','error','synced','crash','hang']){
  test('real stdio acceptance refuses '+mode+' and closes its child without raw error output',async t=>{
   const f=await fixture(t);

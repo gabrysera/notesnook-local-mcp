@@ -2,7 +2,7 @@
 
 The bridge is licensed under GPL-3.0-or-later. Upstream copyright notices and third-party licenses remain in their respective files; this project does not claim ownership of Notesnook or its name.
 
-- Notesnook, Streetwriters (Private) Limited: official core and related packages, pinned to commit `623ceb4b23e23db44bd1e8ab16fbe4a46f1ccfa7` (core 8.1.3). Upstream: https://github.com/streetwriters/notesnook . The original GPL license is in LICENSE. The sodium CommonJS interoperability change is in `patches/notesnook-sodium-cjs-interop.patch`.
+- Notesnook, Streetwriters (Private) Limited: official core and related packages, pinned to commit `642b3cc091378db0073e1e8222aa109d7c840247` (core 8.1.3). Upstream: https://github.com/streetwriters/notesnook . The original GPL license is in LICENSE. The sodium CommonJS interoperability change is in `patches/notesnook-sodium-cjs-interop.patch`.
 - Node.js 22.20.0 and its bundled components retain the notices in the Node distribution. Source: https://nodejs.org/dist/v22.20.0/ .
 - npm dependencies are fixed by the application and upstream lockfiles. Generated binary deliveries preserve package metadata and license files. `THIRD_PARTY_COMPONENTS.json` in a binary package lists the versions and declared licenses actually included; it is an inventory, not a legal conclusion or a vulnerability scan.
 

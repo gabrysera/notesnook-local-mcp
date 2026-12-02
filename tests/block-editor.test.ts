@@ -101,7 +101,7 @@ test('MCP exposes structural schema and precise errors; logs never include repla
 
 test('structural write failure rolls back body, title and receipt; no half-finished note remains',async()=>fixture(async(core,b,id)=>{
  const before=await b.read(id),plan=await b.preview([{id,title:'Must rollback',richText:{expectedFingerprint:before.fingerprint,blockEdits:[{action:'delete',blockId:'arrows'},{action:'insert',position:pos('a'),blocks:[{type:'paragraph',runs:[{text:'Inserted'}]}]}]}}]);
- const original=core.db.notes.add.bind(core.db.notes);core.db.notes.add=async(input:any)=>{await original(input);throw new Error('Injected post-content failure');};
+ const original=core.db.notes.add;core.db.notes.add=async function(input:any){await original.call(this,input);throw new Error('Injected post-content failure');};
  assert.equal((await b.apply(plan.planId,true)).results[0].status,'rolled-back');core.db.notes.add=original;
  const after=await b.read(id);assert.equal(after.content.data,before.content.data);assert.equal(after.note.title,before.note.title);assert.equal((await b.operationStatus(plan.planId)).localCommittedUnits.length,0);
 }));

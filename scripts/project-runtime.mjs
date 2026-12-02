@@ -1,3 +1,4 @@
+import {assertOfficialCoreIdentity} from '../src/official-core-identity.mjs';
 // No dependency rebuild or profile access: always use the shipped Node ABI.
 import {spawnSync} from 'node:child_process';
 import {existsSync,accessSync,constants,readFileSync} from 'node:fs';
@@ -34,6 +35,7 @@ function checkDependencies(root,node){
  // Load the actual encrypted SQLite binding before reporting a healthy runtime.
  const result=spawnSync(node,['--input-type=module','-e',"import {createRequire} from 'node:module';const r=createRequire(new URL('./vendor/notesnook/packages/core/package.json',import.meta.url));const DB=r('better-sqlite3-multiple-ciphers');const db=new DB(':memory:');db.close();"],{cwd:root,stdio:'pipe',timeout:10000});
  if(result.error||result.status!==0)fail('PROJECT_NATIVE_MODULE_UNAVAILABLE','Encrypted SQLite dependencies are missing or ABI-incompatible. Do not rebuild existing dependencies with system Node. '+prepareHint);
+ try{assertOfficialCoreIdentity(path.dirname(core));}catch{fail('PROJECT_CORE_IDENTITY_MISMATCH','The official core build does not match the pinned artifact. Preserve existing source and prepare dependencies in an isolated checkout.');}
 }
 export function runNode(args,env={}){
  const result=spawnSync(projectNode,args,{cwd:projectRoot,stdio:'inherit',env:{...process.env,...env}});

@@ -16,6 +16,6 @@ I would appreciate feedback on installation, permission clarity and usability. P
 
 Source code and documentation: https://github.com/shenzhui007/notesnook-local-mcp
 
-Linux x64 downloads, checksums and matching source archives: https://github.com/shenzhui007/notesnook-local-mcp/releases/tag/v0.1.46
+Linux x64 downloads, checksums and matching source archives: https://github.com/shenzhui007/notesnook-local-mcp/releases/tag/v0.1.47
 
 The source is GPL-3.0-or-later. The current build passed 331 source tests, 334 package tests, and 58 isolated installation/connection checks. Conditional skips and unverified behaviors are documented in the validation notes; these results are not a security audit.

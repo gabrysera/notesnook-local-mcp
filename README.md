@@ -4,6 +4,10 @@ An **unofficial, experimental** Notesnook MCP bridge with a Codex desktop plugin
 
 This community project is not affiliated with or endorsed by Notesnook or Streetwriters.
 
+## Version 0.1.47
+
+Updates the pinned official core to desktop v3.4.14 and fixes rejected-upload sync state, missing-expiry merges and transaction compatibility. Read the [upgrade notes](docs/upgrade-0.1.47.md) before opening an existing bridge profile. This English release was rebuilt without rerunning regression, installation or live-account tests; see [validation](VALIDATION.md).
+
 ## Before you connect
 
 The bridge runs locally over stdio and uses a separate encrypted profile. It does not open or modify the official desktop app's local database. Account authentication and synchronization use Notesnook's official services through a pinned official core.
@@ -25,7 +29,7 @@ There are 19 MCP tools. Locked, local-only, deleted and unauthorized notes remai
 
 ## Install
 
-Use the Linux x64 release archive and its matching `.sha256` file once published. Keep the entire extracted delivery at a permanent location, then run:
+Use the Linux x64 release archive and its matching `.sha256` file from [GitHub Releases](https://github.com/shenzhui007/notesnook-local-mcp/releases/tag/v0.1.47). Keep the entire extracted delivery at a permanent location, then run:
 
 ```sh
 sh ./install.sh --check
@@ -50,7 +54,7 @@ npm run release
 npm run export -- /absolute/path/to/RELEASE.json
 ```
 
-Preparation downloads dependencies and compiles native modules. Read [development](docs/development.md) first. It does not sign into an account. Runtime uses pinned Node 22.20.0 and Notesnook core 8.1.3 at commit `623ceb4b23e23db44bd1e8ab16fbe4a46f1ccfa7`, plus the documented sodium interoperability patch.
+Preparation downloads dependencies and compiles native modules. Read [development](docs/development.md) first. It does not sign into an account. Runtime uses pinned Node 22.20.0 and Notesnook core 8.1.3 at commit `642b3cc091378db0073e1e8222aa109d7c840247`, plus the documented sodium interoperability patch.
 
 Builds record a source digest, package digest and build ID. These identify content and detect changes; they do not certify safety, author identity or security. See [architecture](docs/architecture.md) and [validation](VALIDATION.md).
 

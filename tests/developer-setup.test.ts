@@ -13,7 +13,8 @@ import {projectRoot,projectNode} from '../scripts/project-runtime.mjs';
 async function fixture(t:any){
  const root=await mkdtemp(path.join(tmpdir(),'nn-developer-'));
  t.after(()=>rm(root,{recursive:true,force:true}));
- await mkdir(path.join(root,'scripts'));await mkdir(path.join(root,'patches'));
+ await mkdir(path.join(root,'scripts'));await mkdir(path.join(root,'patches'));await mkdir(path.join(root,'src'));
+ await cp(path.join(projectRoot,'src/official-core-identity.mjs'),path.join(root,'src/official-core-identity.mjs'));
  for(const file of ['project.mjs','project-runtime.mjs','dependency-pins.mjs','activation-lock.mjs','developer-setup.mjs','setup.sh'])await cp(path.join(projectRoot,'scripts',file),path.join(root,'scripts',file));
  await cp(path.join(projectRoot,pins.patch),path.join(root,pins.patch));
  await writeFile(path.join(root,'package.json'),'{}');return root;

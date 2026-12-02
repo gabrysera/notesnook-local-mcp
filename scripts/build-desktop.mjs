@@ -1,3 +1,4 @@
+import {officialCorePin,assertOfficialCoreIdentity} from '../src/official-core-identity.mjs';
 import {sourceIdentity} from './build-identity.mjs';
 import {checkRuntime} from './project-runtime.mjs';
 import {normalizePackagePermissions} from './package-permissions.mjs';
@@ -10,6 +11,7 @@ import { readFile, writeFile, mkdir, cp, realpath, access, symlink, readdir } fr
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 checkRuntime();
+assertOfficialCoreIdentity();
 const identity=await sourceIdentity();
 const root = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const ts = createRequire(path.join(root, 'package.json'))('typescript');
@@ -141,9 +143,9 @@ for(const actual of [...copied].sort()){
  const info=JSON.parse(await readFile(path.join(actual,'package.json'),'utf8'));
  components.push({name:info.name,version:info.version,declaredLicense:info.license??info.licenses??null,path:path.posix.join('runtime',contained(actual)),...(info.repository?{repository:info.repository}:{})});
 }
-await writeFile(path.join(target,'THIRD_PARTY_COMPONENTS.json'),JSON.stringify({inventoryVersion:1,node:'22.20.0',nodeSource:'https://nodejs.org/dist/v22.20.0/node-v22.20.0.tar.xz',officialCommit:'623ceb4b23e23db44bd1e8ab16fbe4a46f1ccfa7',components},null,2)+'\n');
+await writeFile(path.join(target,'THIRD_PARTY_COMPONENTS.json'),JSON.stringify({inventoryVersion:1,node:'22.20.0',nodeSource:'https://nodejs.org/dist/v22.20.0/node-v22.20.0.tar.xz',officialCommit:officialCorePin.commit,components},null,2)+'\n');
 await cp(path.join(root, 'patches'), path.join(target, 'patches'), { recursive: true });
-await writeFile(path.join(target, 'BUILD.json'), JSON.stringify({ ...identity,buildId:manifest.version+'-'+identity.sourceDigest.slice(0,16),platform: process.platform, arch: process.arch, node: process.version, officialCoreCommit: '623ceb4b23e23db44bd1e8ab16fbe4a46f1ccfa7', packagingPolicy:'official-runtime-without-built-tests-v1', packages: copied.size, optionalUnavailable: [...missing], dataIncluded: false, accountCredentialsIncluded: false }, null, 2));
+await writeFile(path.join(target, 'BUILD.json'), JSON.stringify({ ...identity,buildId:manifest.version+'-'+identity.sourceDigest.slice(0,16),platform: process.platform, arch: process.arch, node: process.version, officialCoreCommit:officialCorePin.commit,officialCore:officialCorePin, packagingPolicy:'official-runtime-without-built-tests-v1', packages: copied.size, optionalUnavailable: [...missing], dataIncluded: false, accountCredentialsIncluded: false }, null, 2));
 await mkdir(path.join(market, '.agents/plugins'), { recursive: true });
 await writeFile(path.join(market, '.agents/plugins/marketplace.json'), JSON.stringify({ name: 'notesnook-desktop-lab', interface: { displayName: 'Notesnook Local MCP Bridge' }, plugins: [{ name: manifest.name, source: { source: 'local', path: './plugins/' + manifest.name }, policy: { installation: 'AVAILABLE', authentication: 'ON_INSTALL' }, category: 'Productivity' }] }, null, 2));
 execFileSync('/usr/bin/python3', [path.join(root, 'scripts/materialize-desktop-links.py'), target], { stdio: 'inherit' });

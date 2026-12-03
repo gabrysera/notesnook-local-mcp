@@ -1,6 +1,6 @@
 import {z} from 'zod';
 import {EditorError} from './editor-error.js';
-export const operationKinds=['plan','create-plan','create-undo','notebook-plan','notebook-trash','storage-cleanup'] as const;
+export const operationKinds=['plan','create-plan','create-undo','notebook-plan','notebook-trash','storage-cleanup','diary-dates'] as const;
 export type OperationKind=typeof operationKinds[number];
 const common={recordVersion:z.literal(1),status:z.enum(['preview','executing','consumed','failed','invalidated']),createdAt:z.number().int().nonnegative(),id:z.string().min(1)};
 const snapshot=z.looseObject({fingerprint:z.string().regex(/^[a-f0-9]{64}$/),note:z.looseObject({}),books:z.array(z.looseObject({id:z.string()})),tags:z.array(z.looseObject({title:z.string()}))});
@@ -10,7 +10,8 @@ export const operationPlanSchema=z.discriminatedUnion('operationKind',[
  z.looseObject({...common,operationKind:z.literal('create-undo'),noteId:z.string(),fingerprint:z.string()}),
  z.looseObject({...common,operationKind:z.literal('notebook-plan'),beforeRevision:z.string(),items:z.array(z.looseObject({change:z.looseObject({action:z.string()})}))}),
  z.looseObject({...common,operationKind:z.literal('notebook-trash'),revisionVersion:z.union([z.literal(1),z.literal(2)]).optional(),action:z.enum(['trash','restore']),ids:z.array(z.string()),books:z.array(z.looseObject({})),beforeRevision:z.string()}),
- z.looseObject({...common,operationKind:z.literal('storage-cleanup'),cutoff:z.number(),candidates:z.array(z.looseObject({}))})
+ z.looseObject({...common,operationKind:z.literal('storage-cleanup'),cutoff:z.number(),candidates:z.array(z.looseObject({}))}),
+ z.looseObject({...common,operationKind:z.literal('diary-dates'),notebookId:z.string(),timeZone:z.string(),recoveryOf:z.string().optional(),changes:z.array(z.object({id:z.string(),title:z.string(),before:z.number().int(),after:z.number().int(),modified:z.number().int(),afterModified:z.number().int().optional()})).min(1)})
 ]);
 export type OperationPlan=z.infer<typeof operationPlanSchema>;
 export type NoteEditPlan=Extract<OperationPlan,{operationKind:'plan'}>;

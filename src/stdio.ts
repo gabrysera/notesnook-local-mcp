@@ -57,7 +57,7 @@ class DesktopBridge extends Bridge {
   async stop() { await super.run(async () => { if (this.core) { await this.core.close(); this.core = undefined; } }); }
 }
 const bridge = new DesktopBridge();
-const server = makeMcp(bridge);
+const server = process.env.NOTESNOOK_DIARY_ONLY === '1' ? (await import('./diary-mcp.js')).makeDiaryMcp(bridge) : makeMcp(bridge);
 const transport = new StdioServerTransport();
 let stopping = false;
 async function stop() {

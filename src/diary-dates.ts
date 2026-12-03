@@ -39,7 +39,7 @@ export function diaryDateChange(title:string,before:number,timeZone:string):numb
  if(iso(actual)!==iso(day)||actual.hour!==12||actual.minute!==0||actual.second!==0)return;
  return result;
 }
-function eligible(n:any){return n&&n.type==='note'&&!n.deleted&&!n.dateDeleted&&!n.locked&&!n.localOnly&&!n.readonly&&!n.conflicted&&Number.isSafeInteger(n.dateCreated)&&Number.isSafeInteger(n.dateModified);}
+function eligible(n:any){return n&&n.type==='note'&&!n.deleted&&!n.dateDeleted&&!n.locked&&!n.localOnly&&!n.readonly&&!n.conflicted&&Number.isSafeInteger(n.dateCreated)&&Number.isFinite(new Date(n.dateCreated).valueOf())&&Number.isSafeInteger(n.dateModified);}
 export class DiaryDates{
  constructor(private readonly bridge:Bridge){}
  private async notebook(expected?:string){
@@ -50,7 +50,12 @@ export class DiaryDates{
  }
  private async rows(notebookId:string){
   const db=this.bridge.core.db;
-  return db.relations.from({id:notebookId,type:'notebook'},'note').selector.fields(['id','type','title','dateCreated','dateModified','deleted','dateDeleted','locked','localOnly','readonly','conflicted']).items();
+  return db.relations.from({id:notebookId,type:'notebook'},'note').selector.fields(['id','type','title','dateCreated','dateModified','deleted','dateDeleted','contentId','localOnly','readonly','conflicted']).items();
+ }
+ private async safeContentMetadata(n:{contentId?:string}){
+  if(!n.contentId)return true;
+  const row=await this.bridge.core.db.sql().selectFrom('content').select(['locked','localOnly','conflicted','deleted']).where('id','=',n.contentId).executeTakeFirst();
+  return !!row&&!row.locked&&!row.localOnly&&!row.conflicted&&!row.deleted;
  }
  private async exclusivelyIn(id:string,notebookId:string){
   const books=await this.bridge.core.db.relations.to({id,type:'note'},'notebook').get();
@@ -68,7 +73,7 @@ export class DiaryDates{
   const rows=await this.rows(notebookId),changes:Change[]=[];
   const skipped={invalidTitle:0,ineligible:0,shared:0,alreadyCorrect:0,unrepresentableDate:0};
   for(const n of rows){
-   if(!eligible(n)){skipped.ineligible++;continue;}
+   if(!eligible(n)||!await this.safeContentMetadata(n)){skipped.ineligible++;continue;}
    const day=parseDiaryTitle(n.title);if(!day){skipped.invalidTitle++;continue;}
    if(!await this.exclusivelyIn(n.id,notebookId)){skipped.shared++;continue;}
    if(iso(parts(formatter(timeZone),n.dateCreated))===iso(day)){skipped.alreadyCorrect++;continue;}
@@ -87,7 +92,7 @@ export class DiaryDates{
   const rows=new Map((await this.rows(p.notebookId)).map(n=>[n.id,n]));
   for(const c of p.changes){
    const n=rows.get(c.id);
-   if(!eligible(n)||n.title!==c.title||n.dateCreated!==c.before||n.dateModified!==c.modified||!await this.exclusivelyIn(c.id,p.notebookId))throw Error('Diary metadata changed. Create a fresh preview; no writes were applied.');
+   if(!eligible(n)||n.title!==c.title||n.dateCreated!==c.before||n.dateModified!==c.modified||!await this.safeContentMetadata(n)||!await this.exclusivelyIn(c.id,p.notebookId))throw Error('Diary metadata changed. Create a fresh preview; no writes were applied.');
   }
  }
  async apply(id:string,confirmed:boolean){

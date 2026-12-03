@@ -98,7 +98,7 @@ document.querySelectorAll('input[name=method]').forEach(el=>el.onchange=()=>{$('
 $('send-code').onclick=()=>action('send-code');$('password-form').onsubmit=e=>{e.preventDefault();action('password',{password:$('password').value});};
 $('save').onclick=()=>{const values=selected().map(el=>el.value);action('scope',{notebookIds:values.filter(v=>v!=='__unfiled__'),allowUnfiled:values.includes('__unfiled__'),allowNotebookManagement:$('manage-notebooks').checked,scopeRevision:draft.revision});};
 document.querySelectorAll('nav a,.brand').forEach(link=>link.onclick=e=>{e.preventDefault();const target=link.classList.contains('brand')?'account':link.getAttribute('href').slice(1);$(target).scrollIntoView({block:'start'});});
-if(!/^[a-f0-9]{64}$/.test(token)){message('This page is missing its local access token. Close it and reopen setup-local.sh from the installed plugin.',true);lock(true);}else action('status');
+if(!/^[a-f0-9]{64}$/.test(token)){message('This page is missing its local access token. Close it and reopen setup-local.sh from this local checkout.',true);lock(true);}else action('status');
 
 $('manage-notebooks').onchange=count;
 $('reset-scope').onclick=()=>{draft.resolve(false);renderScope();message('The saved access scope was loaded.');};

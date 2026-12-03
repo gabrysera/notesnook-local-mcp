@@ -24,7 +24,7 @@ async function linkedNode(root:string){const node=path.join(root,'tooling/node_m
 
 test('fresh checkout failures are actionable for every project action, not silent bootstrap exits',async t=>{
  const root=await fixture(t),before=await readdir(root);
- for(const action of ['check','test','verify','build','release','activate']){
+ for(const action of ['check','test','verify','probe','login','status','run']){
   const result=command(root,['scripts/project.mjs',action]);assert.equal(result.status,1);assert.match(result.stderr,/PROJECT_NODE_MISSING/);assert.match(result.stderr,/scripts\/setup.sh --check/);assert(!result.stderr.includes('PRIVATE_TOKEN'));
  }
  assert.deepEqual(await readdir(root),before);

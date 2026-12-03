@@ -10,12 +10,23 @@ const ttl=30*60*1000;
 const pad=(n:number)=>String(n).padStart(2,'0');
 const iso=(d:Day)=>`${d.year}-${pad(d.month)}-${pad(d.day)}`;
 function utc(d:Day,hour=0){return Date.UTC(d.year,d.month-1,d.day,hour);}
+const months=[
+ 'gennaio gen january jan','febbraio feb february','marzo mar march','aprile apr april','maggio mag may','giugno giu june jun',
+ 'luglio lug july jul','agosto ago august aug','settembre set sett september sep sept','ottobre ott october oct','novembre nov november','dicembre dic december dec'
+];
+function monthNumber(name:string){return months.findIndex(m=>m.split(' ').includes(name))+1;}
 export function parseDiaryTitle(title:string):Day|undefined{
- const t=title.trim();
+ const t=title.trim().normalize('NFC').toLowerCase().replace(/\s+/gu,' ');
  const a=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t);
  const b=/^(\d{1,2})([./-])(\d{1,2})\2(\d{4})$/.exec(t);
- if(!a&&!b)return;
- const d=a?{year:Number(a[1]),month:Number(a[2]),day:Number(a[3])}:{year:Number(b![4]),month:Number(b![3]),day:Number(b![1])};
+ const c=/^(\d{1,2})(?:°|º)? ([a-z]+)\.? (\d{4})$/.exec(t);
+ const e=/^([a-z]+)\.? (\d{1,2}),? (\d{4})$/.exec(t);
+ let d:Day;
+ if(a)d={year:Number(a[1]),month:Number(a[2]),day:Number(a[3])};
+ else if(b)d={year:Number(b[4]),month:Number(b[3]),day:Number(b[1])};
+ else if(c)d={year:Number(c[3]),month:monthNumber(c[2]),day:Number(c[1])};
+ else if(e)d={year:Number(e[3]),month:monthNumber(e[1]),day:Number(e[2])};
+ else return;
  if(d.year<1900||d.year>9999||d.month<1||d.month>12||d.day<1||d.day>31)return;
  const check=new Date(utc(d));
  if(check.getUTCFullYear()!==d.year||check.getUTCMonth()+1!==d.month||check.getUTCDate()!==d.day)return;
